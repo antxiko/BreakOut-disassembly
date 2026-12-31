@@ -1,4 +1,4 @@
-# Break Out (HAL Laboratory, 1983) - desensamblado
+# Break Out (ASCII, 1983) - desensamblado
 #
 # Cartucho de 16 KB en 0x4000-0x5FFF.
 #
@@ -24,7 +24,7 @@ all: listado verify sanity
 $(ROM):
 	@echo "=================================================================="
 	@echo " Falta $(ROM), y este repositorio NO lo distribuye."
-	@echo " Es Break Out (HAL Laboratory, 1983) para MSX, 16384 bytes."
+	@echo " Es Break Out (ASCII, 1983) para MSX, 16384 bytes."
 	@echo " Ponlo aqui con ese nombre. Para comprobar que es el mismo:"
 	@echo "     shasum -a 256 $(ROM)"
 	@echo "     $(SHA)"
