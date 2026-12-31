@@ -1,0 +1,11 @@
+# Las rutinas que llama el BASIC con USR
+0xB000   # USR
+0xB59C   # USR
+0xB88C   # USR
+0xB878   # USR
+0xB6AF   # USR
+0xB6A3   # USR
+0xB6B7   # USR
+0xB69B   # USR
+0xB85A   # USR
+0xAF6E   # USR

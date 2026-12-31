@@ -1,0 +1,145 @@
+# Lo que hace cada linea del programa en BASIC. tools/listado.py lo junta con los bytes del cartucho y lo mete en src/breakout.asm.
+#   B linea  titulo de un bloque          R linea  nombre de una rutina (lo que se llama con GOSUB)
+#   C linea o desde-hasta  comentario     V variable  que guarda
+B 10 EL ARRANQUE Y LA PORTADA
+C 10 Reserva la memoria del codigo maquina, y si algo falla (una cinta), a la linea 1130
+C 20 Copia los diez primeros cuadros de la ROM a la memoria, a E770: son los que se pueden cambiar con el editor
+C 30 Pantalla de textos, sprites dobles. Aun no se ha preguntado con que se juega
+C 40 Blanco sobre azul
+C 50 Los dos sprites: la pelota y la flecha
+C 60 La portada, renglon a renglon: producido por Mazda, disenado por Oshima y programado por Senmaru
+C 70 Una espera
+C 80 Mandos 3: en la demostracion no juega nadie
+C 90 La velocidad: la espera entre vueltas y cada cuanto se tuerce un rebote
+C 100 Donde tiene el BASIC las tablas de la pantalla, para el codigo maquina
+C 110 Carga las letras y los colores
+C 120 Las demas rutinas en codigo maquina
+B 130 LA DEMOSTRACION
+C 130 El record
+C 140 El primer cuadro, los puntos a cero y las pelotas que quedan
+C 150 El numero del cuadro, y lo dibuja
+C 160 Siembra el azar y pone los letreros
+C 170 Quita una pelota de las que quedan
+C 180 La pelota, abajo hacia un lado al azar, y a jugar solo hasta que pase algo
+C 190 Se ha perdido la pelota: otra, o se acabo
+C 200 Se ha limpiado el cuadro: el siguiente, hasta el 10
+B 210 LAS PREGUNTAS
+C 210 Alguien ha pulsado. Se queda con que mando ha sido
+C 220 Borra el campo. Si ya se pregunto con que se juega, no lo repite
+C 230 Teclado, dos joysticks o dos paddles
+C 240 Espera a que suelte el espacio
+C 250 La flecha sube y baja con los cursores
+C 260 hasta el espacio
+C 270 La velocidad, del 1 (rapido) al 5 (lento)
+C 280 Espera a que suelte el espacio
+C 290 La flecha, a los lados
+C 300 hasta el espacio
+C 310 La espera entre vueltas, y cada cuanto se tuerce un rebote
+C 320 Borra las preguntas
+B 330 LA PARTIDA
+C 330 El ancho de la raqueta, los puntos a cero y las pelotas que quedan
+C 340 Donde estan los ladrillos del cuadro: los diez primeros, en la memoria; los demas, en la ROM
+C 350 El numero del cuadro, y lo dibuja
+C 360 Siembra el azar y toca la musica
+C 370-380 Un cuadro nuevo a media partida: lo mismo
+C 390 Siembra el azar
+C 400 "SAQUE. Pulsa el boton" o "pulsa el espacio"
+C 410 Espera el saque
+C 420 Con un paddle se saca girandolo de izquierda a derecha
+C 430 Donde esta el paddle
+C 440 Dibuja la raqueta; hay que llevarla a un lado y luego al otro
+C 450 Hasta que lo haga
+C 460 Borra los letreros y quita una pelota de las que quedan
+C 470 Que la raqueta no se salga
+C 480 La pelota, abajo hacia un lado al azar; la raqueta otra vez ancha y la pelota lenta. A jugar
+C 490 Cuadro limpio
+C 500 Pelota perdida: si quedan, otro saque
+C 510 "FIN DE LA PARTIDA"
+C 520 Los puntos. Si es record, lo pone y toca otra musica
+C 530 Borra el letrero
+C 540 "¿Otra vez?"
+C 550 Se come las teclas pendientes
+C 560 N, a la portada. CTRL+E (el caracter 5), al EDITOR ESCONDIDO. Un boton, otra partida. Si no, espera un rato y a la demostracion
+C 570 Con paddle, solo vale el espacio
+B 580 EL EDITOR ESCONDIDO
+C 580 Pantalla limpia
+C 590 Las ordenes: editar, guardar, cargar y jugar. Con la contrasena, ademas, ir a un cuadro, seguir y pasar al siguiente
+C 600 C: seguir en el cuadro en que se estaba
+C 610 P: ir a cualquier cuadro, del 1 al 120
+C 620 N: pasar al siguiente
+C 630 L: cargar de cinta
+C 640 S: guardar en cinta
+C 650 G: jugar desde el primero
+C 660 La contrasena, MSX.PASS, en mayusculas. Ensena las tres ordenes de mas
+C 670 MASK las vuelve a esconder
+C 680 E: editar. Otra cosa: "??"
+C 690 Que cuadro, del 1 al 10
+C 700 Lo dibuja y pasa sus ladrillos a una lista
+C 710 Mueve la flecha con lo que se juegue, en ocho direcciones
+C 720 El boton pone o quita un ladrillo
+C 730 Espera a que se suelte
+C 740 E o N acaban: cuenta los ladrillos y guarda el cuadro en la memoria
+C 750 N pasa al cuadro siguiente
+C 760 Vuelve a las ordenes
+C 770-840 Las ocho direcciones
+C 850-860 Sin salirse del cuadro
+C 870 Una pausa entre paso y paso
+C 880 Y sigue
+C 890 Cuadro limpio: el siguiente. Detras del 120 viene el 1
+C 900 Una pelota de regalo, si hay menos de seis
+C 910 A por el cuadro
+C 920-930 Cargar de cinta: espera a que se diga que si y carga "DATA"
+C 940 El record, si es mejor que el que habia
+C 950-960 Guardar en cinta los diez cuadros y el record
+B 970 LAS SUBRUTINAS
+R 970 apunta_una_tabla
+C 970 Una direccion de la pantalla, para el codigo maquina
+R 980 borra
+C 980 Borra L casillas desde la columna X y la fila Y
+R 990 prepara_cuadro
+C 990 El cuadro PA: su numero y donde estan sus ladrillos
+C 1000 El record, y lo dibuja todo
+C 1010 Los dos sprites otra vez, que SCREEN los ha borrado
+R 1020 musica_final
+C 1020-1030 La del final de la partida, a tres voces
+R 1040 musica_record
+C 1040 La del record
+R 1050 musica_pelota_perdida
+C 1050 Dos escalas hacia abajo, rapidisimas
+R 1060 musica_cuadro_limpio
+C 1060 La del cuadro limpio
+R 1070 musica_empezar
+C 1070 La del principio
+C 1080 Espera a que acabe la musica
+R 1090 pide_orden
+C 1090-1110 Lee lo que se escribe, letra a letra, hasta RETURN. Diez letras como mucho
+R 1120 una_espera
+C 1120 Un rato
+C 1130 Si falla la cinta, "Load miss" y sigue
+C 1140 Si falla otra cosa, lo intenta otra vez
+V A para todo un poco; lo que devuelven las USR
+V A$ lo que se ha escrito
+V AD donde se apunta la siguiente tabla de la pantalla
+V B$ una tecla
+V BA pelotas que quedan
+V DA los ladrillos del cuadro que se edita
+V F el boton que saca: 0 espacio, 1 y 2 joysticks
+V F0 con que se juega: 0 teclado, 1 y 2 joysticks, 3 y 4 paddles
+V F1 cuenta para no ir deprisa, y para no esperar siempre
+V F2 si ya se ha preguntado con que se juega
+V F9 si el paddle ya ha estado a la izquierda
+V FP si se ha dado la contrasena
+V H el record que venia en la cinta
+V HI el record
+V I contador
+V J contador
+V K una fila de ladrillos
+V L la velocidad; tambien, cuantas casillas borrar
+V N cuantos ladrillos tiene el cuadro
+V P1$ la tercera voz de la musica del final
+V PA el cuadro, empezando en cero
+V PD donde estan los ladrillos del cuadro
+V SC los puntos
+V X columna
+V XP columna de la raqueta con el paddle
+V Y fila

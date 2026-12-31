@@ -1,0 +1,408 @@
+# Notas de Break Out. L nombre, C comentario, B cabecera, D datos, F anchura
+D 0x8000 0x8010 cabecera "AB", sin INIT ni nada mas que la direccion del programa en BASIC, 0x8012
+D 0x8010 0x8012 donde_la_firma 0xAE20: donde esta la marca "ASCII-MSX". No lo lee nadie
+D 0x8012 0x8013 cero_del_basic El cero que el BASIC exige delante del programa
+D 0x8013 0x9A3B programa El programa en BASIC: ver src/breakout.bas
+D 0x9A3B 0xAE20 hueco_1 Restos de memoria y relleno. No lo lee nadie
+D 0xAE20 0xAE30 firma "ASCII-MSX" y siete bytes: una marca que no lee nadie
+D 0xAE30 0xAE50 hueco_2 Relleno
+D 0xAE73 0xAE80 hueco_3 Relleno entre dos parches
+D 0xAE86 0xAE8F hueco_4 Relleno entre dos parches
+D 0xAEA6 0xAED8 resto_pitido Relleno y restos de una version anterior del pitido. No los ejecuta nadie
+D 0xAEEC 0xAEF0 hueco_5 Relleno entre dos parches
+D 0xAF3D 0xAF41 hueco_6 Relleno entre dos parches
+D 0xAFB6 0xAFB7 resto_suelto Un OR A que sobro de un parche
+D 0xAFFC 0xB000 hueco_7 Relleno
+D 0xB05B 0xB35B campo La pantalla entera, casilla a casilla: las paredes, el techo y los letreros de la derecha
+D 0xB35B 0xB37B dibujos_campo La raqueta, y las paredes y el techo
+D 0xB37B 0xB57B dibujos_letras Los trozos de las cifras grandes y de los letreros
+D 0xB57B 0xB58B dibujo_ladrillo Las dos mitades del ladrillo
+D 0xB58B 0xB59C colores Los colores, de ocho en ocho caracteres
+D 0xB628 0xB658 cifras_grandes De cada cifra, sus cuatro caracteres. Detras, la pelota de las que quedan y el hueco
+D 0xB824 0xB831 puntos_de_cada_fila Lo que vale un ladrillo de cada fila, de arriba abajo
+D 0xB831 0xB834 resto_suelto_2 Un LD A,(E800h) que sobro de un parche
+D 0xB8E7 0xB900 hueco_8 Restos de codigo que no ejecuta nadie
+D 0xB900 0xBF90 cuadros Los 120 cuadros: cuantos ladrillos y trece filas, un bit por ladrillo
+D 0xBF90 0xC000 hueco_9 Relleno
+B 0xAE50 ===== EL SONIDO =====
+L 0xAE50 pitido Un tono en la voz A, hasta que alguien lo calle
+C 0xAE50 que voces suenan
+C 0xAE55 los puertos del joystick, como estaban
+C 0xAE57 un hueco: aqui hubo otra instruccion
+C 0xAE58 solo tonos
+C 0xAE5A vuelve al registro 7
+C 0xAE5B que voces suenan, y cual lleva ruido
+C 0xAE60 el tono, parte fina
+C 0xAE66 y la parte gruesa
+C 0xAE6C el volumen de la voz A
+C 0xAE6E al maximo
+L 0xAE80 pitido_corto El de la raqueta
+L 0xAE8F espera_y_calla
+C 0xAE8F 256 vueltas
+C 0xAE93 otras 256
+C 0xAE95 otras 256
+C 0xAE97 y otras 256
+C 0xAE99 el volumen de la voz A
+C 0xAE9B a cero
+L 0xAEA0 calla_y_pon_puntos El final del pitido de un ladrillo
+B 0xAED8 ===== LA RAQUETA =====
+L 0xAED8 raqueta_sin_salirse A, la columna: si se sale por la derecha, la arrima
+C 0xAED9 la raqueta: cuantas casillas mide
+C 0xAEDE 18: la pared de la derecha
+C 0xAEE3 lo mas a la derecha que cabe
+C 0xAEE6 la raqueta: columna
+L 0xAEF0 mira_quien_empieza En la demostracion, busca un boton apretado
+C 0xAEF0 con que se juega: 0 teclado, 1 y 2 joysticks, 3 y 4 paddles
+C 0xAEF3 con paddle solo vale el espacio
+C 0xAEF8 el del joystick 1
+L 0xAF00 mueve_raqueta
+C 0xAF00 con que se juega: 0 teclado, 1 y 2 joysticks, 3 y 4 paddles
+C 0xAF05 teclado o joystick
+C 0xAF08 salta al medio de la instruccion de AF0C, donde los mismos bytes dicen LD A,2: el paddle 2
+C 0xAF0A el paddle 1
+C 0xAF0C 3Eh, 02h: visto desde AF0D es LD A,2
+C 0xAF12 lee el paddle
+C 0xAF13 leerlo tarda mas cuanto mas girado: espera lo que falta, para ir siempre igual de deprisa
+L 0xAF16 iguala_el_paddle
+C 0xAF1B hasta completar
+C 0xAF21 entre 18: de 0 a 14
+C 0xAF27 el 14
+C 0xAF2B se queda en 13
+L 0xAF2C pon_raqueta_del_paddle
+C 0xAF2D la primera columna del campo es la 3
+C 0xAF31 la raqueta: columna
+C 0xAF34 no se ha movido
+C 0xAF37 la raqueta: columna
+L 0xAF41 raqueta_de_la_demo La demostracion sigue la pelota
+C 0xAF41 la pelota: columna
+C 0xAF44 la columna de la pelota, de puntos a casillas
+C 0xAF4B la raqueta: columna
+C 0xAF4E ya esta debajo
+C 0xAF51 una tirada
+C 0xAF54 una de cada cuatro veces
+C 0xAF56 se despista y no se mueve
+C 0xAF58 ¿a que lado queda la pelota?
+C 0xAF59 un paso a la izquierda
+L 0xAF5E demo_a_la_derecha
+C 0xAF5E un paso a la derecha
+C 0xAF60 la raqueta: cuantas casillas mide
+C 0xAF64 la pared
+L 0xAF68 demo_pon_raqueta
+C 0xAF68 la raqueta: columna
+B 0xAF6E ===== LA DEMOSTRACION =====
+L 0xAF6E demostracion USR9: juega sola hasta que se pierde la pelota, se limpia el cuadro o alguien pulsa
+C 0xAF6E vueltas que faltan para el siguiente paso de la pelota
+C 0xAF71 ¿toca mover la pelota?
+C 0xAF74 un paso
+C 0xAF77 como va: 1 en juego, 0 pelota perdida, 0FFh cuadro limpio
+C 0xAF7B pelota perdida
+C 0xAF7D cuadro limpio
+C 0xAF7E cuanto falta para el siguiente
+L 0xAF81 demo_la_raqueta
+C 0xAF81 vueltas que faltan para el siguiente paso de la pelota
+C 0xAF84 vueltas que faltan para mirar la raqueta
+C 0xAF87 ¿toca mover la raqueta?
+C 0xAF8D cuarenta vueltas hasta la proxima
+L 0xAF8F demo_espera
+C 0xAF8F vueltas que faltan para mirar la raqueta
+C 0xAF92 la espera de cada vuelta: la velocidad elegida
+L 0xAF95 demo_espera_2
+C 0xAF97 hasta cero
+C 0xAF9A el espacio
+C 0xAF9E 1: ha sido el espacio
+L 0xAFA5 mira_joystick
+C 0xAFA6 2: el joystick 1
+C 0xAFAA el joystick 2
+C 0xAFB0 3
+L 0xAFB2 alguien_ha_pulsado
+C 0xAFB2 como va: 1 en juego, 0 pelota perdida, 0FFh cuadro limpio
+B 0xAFB7 ===== LA PELOTA =====
+L 0xAFB7 cuanto_espera_la_pelota
+C 0xAFB7 hacia donde va la pelota
+C 0xAFBA ¿va en diagonal?
+L 0xAFBB cuanto_espera_en_la_demo Entra en medio de AFBA: lo que alli es AND 0Ch, desde aqui es INC C. Asi se salta la cuenta de la diagonal
+C 0xAFBC vueltas entre paso y paso de la pelota
+C 0xAFBF si no, tal cual
+C 0xAFC0 por cuatro
+C 0xAFC7 entre tres: en diagonal avanza mas a cada paso, y asi va igual de deprisa
+L 0xAFCE mira_si_es_ladrillo B, el caracter que ha tocado
+C 0xAFCE de 80h para abajo no es un ladrillo
+C 0xAFD4 la casilla que ha tocado la pelota
+L 0xAFDA pon_raqueta_y_vuelve
+L 0xAFE0 no_te_salgas Si la pelota esta en el borde, que vaya hacia dentro
+C 0xAFE0 la pelota: linea, y encima la columna
+C 0xAFE3 hacia donde va la pelota
+C 0xAFE7 el borde izquierdo
+C 0xAFEC hacia la derecha
+L 0xAFEF guarda_direccion
+C 0xAFEF hacia donde va la pelota
+L 0xAFF3 borde_derecho
+C 0xAFF3 el borde derecho
+C 0xAFF7 hacia la izquierda
+B 0xB000 ===== CARGAR LA PANTALLA =====
+L 0xB000 carga_pantalla USR0: el campo, las letras, los ladrillos y los colores
+C 0xB000 el campo ya dibujado
+C 0xB003 donde estan las casillas en la VRAM
+C 0xB007 24 filas de 32 casillas
+C 0xB00D donde estan los dibujos de los caracteres en la VRAM
+C 0xB012 desde el caracter 76h
+C 0xB017 la raqueta, la pared y el techo
+C 0xB01A cuatro caracteres
+C 0xB021 desde el caracter 80h
+C 0xB026 los trozos de las cifras grandes y del titulo
+C 0xB029 64 caracteres
+C 0xB030 desde el caracter 0C0h
+C 0xB034 siete colores de ladrillo
+L 0xB036 carga_un_ladrillo
+C 0xB039 las dos mitades del ladrillo
+C 0xB03C dos caracteres, siempre los mismos
+C 0xB043 ocho caracteres mas alla: otro color
+C 0xB048 los siete
+C 0xB04A donde estan los colores en la VRAM
+C 0xB04D desde el caracter 70h
+C 0xB052 los colores
+C 0xB055 dieciocho grupos de ocho
+B 0xB59C ===== DIBUJAR EL CUADRO =====
+L 0xB59C dibuja_cuadro USR1: trece filas de siete ladrillos
+C 0xB59C donde estan los ladrillos del cuadro
+C 0xB5A0 el primer byte es cuantos ladrillos tiene
+C 0xB5A1 ladrillos que quedan
+C 0xB5A5 trece filas
+C 0xB5A7 el primer color
+L 0xB5A9 dibuja_fila
+C 0xB5AA el caracter del ladrillo
+C 0xB5AF desde la columna 3
+C 0xB5B1 y desde la fila 1
+C 0xB5B5 un bit por ladrillo
+C 0xB5B6 siete
+L 0xB5B8 dibuja_ladrillo
+C 0xB5BA ¿hay ladrillo?
+C 0xB5BC no: salta a B5CF, en medio de otra instruccion, donde los mismos bytes dicen INC H dos veces
+C 0xB5BE el caracter del ladrillo
+C 0xB5C2 su mitad izquierda
+C 0xB5C8 y la derecha
+C 0xB5CE 24h, 24h: visto desde B5CF, dos INC H
+C 0xB5D2 el bit siguiente
+C 0xB5D3 los siete
+C 0xB5D9 cada dos filas
+C 0xB5DE cambia de color
+L 0xB5E2 siguiente_fila
+C 0xB5E2 las trece
+B 0xB5E5 ===== LAS CASILLAS =====
+L 0xB5E5 pon_casilla A en la columna H y la fila L
+L 0xB5EB lee_casilla Que caracter hay en la columna H y la fila L
+L 0xB5F1 direccion_de_casilla HL = tabla + fila x 32 + columna
+C 0xB5F2 por 32
+L 0xB5F6 dobla
+C 0xB5F9 mas la columna
+C 0xB5FA donde estan las casillas en la VRAM
+L 0xB600 pon_dibujo_grande A, que cifra: son de dos por dos casillas. 10 es la pelota de las que quedan y 11, el hueco
+C 0xB604 cuatro bytes por dibujo
+C 0xB608 la tabla
+C 0xB610 arriba a la izquierda
+C 0xB616 arriba a la derecha
+C 0xB619 la fila de abajo
+C 0xB61F abajo a la izquierda
+C 0xB625 abajo a la derecha
+B 0xB658 ===== LOS NUMEROS =====
+L 0xB658 pon_numero_de_cinco HL, el numero; DE, donde
+C 0xB659 decenas de millar
+C 0xB664 millares
+L 0xB66F pon_numero_de_tres
+C 0xB66F centenas
+C 0xB67A decenas
+C 0xB684 lo que queda son las unidades
+L 0xB689 divide A = HL / BC, y en HL el resto
+C 0xB689 cuantas veces cabe
+L 0xB68A otra_vez_cabe
+C 0xB68C ya no cabe
+L 0xB691 ya_no_cabe
+C 0xB691 devuelve lo que ha quitado de mas
+L 0xB693 pon_cifra
+C 0xB697 dos casillas a la derecha
+L 0xB69B pon_puntos USR7
+C 0xB69B los puntos
+C 0xB69E columna 19, fila 3
+L 0xB6A3 pon_numero_del_cuadro USR5
+C 0xB6A3 que dibujo, o cuantas casillas, pide el BASIC
+C 0xB6A9 columna 21, fila 21
+L 0xB6AF pon_record USR4
+C 0xB6AF los puntos
+C 0xB6B2 columna 19, fila 9
+L 0xB6B7 pon_un_dibujo USR6: el que diga el BASIC, para las pelotas que quedan
+C 0xB6B7 fila que pide el BASIC, y encima la columna
+C 0xB6BA que dibujo, o cuantas casillas, pide el BASIC
+B 0xB6C0 ===== UN PASO DE LA PELOTA =====
+L 0xB6C0 pon_pelota El sprite 0
+C 0xB6C1 el sprite se ve una linea mas abajo
+C 0xB6C3 donde estan los sprites en la VRAM
+C 0xB6CF el dibujo 0
+C 0xB6D4 blanca
+L 0xB6D9 paso_de_la_pelota Los dos bits de abajo de la direccion dicen el sentido; los otros dos, si va mas tumbada o mas de pie
+C 0xB6DC hacia donde va la pelota
+C 0xB6DF ¿hacia donde?
+C 0xB6E1 0: arriba y a la derecha
+C 0xB6E4 1: abajo y a la derecha
+C 0xB6E7 2: arriba y a la izquierda
+C 0xB6E9 3: abajo y a la izquierda
+L 0xB6EE va_arriba_izquierda
+L 0xB6F3 va_abajo_derecha
+L 0xB6F8 va_arriba_derecha
+L 0xB6FB que_inclinacion
+C 0xB6FB hacia donde va la pelota
+C 0xB6FE los bits 2 y 3
+C 0xB701 bit 2: en las lineas impares
+C 0xB706 no avanza de lado: va mas de pie
+L 0xB708 mira_tumbada
+C 0xB70A bit 3: en las columnas impares
+C 0xB70F no avanza en vertical: va mas tumbada
+L 0xB711 avanza
+C 0xB717 ¿que hay en la esquina de arriba a la izquierda?
+C 0xB71A algo
+C 0xB71D la pelota mide cuatro puntos
+C 0xB721 arriba a la derecha
+C 0xB72C abajo a la izquierda
+C 0xB73B abajo a la derecha
+L 0xB741 sitio_libre
+C 0xB741 la pelota: linea, y encima la columna
+C 0xB744 188: por debajo de la raqueta
+C 0xB74A pelota perdida
+C 0xB74B como va: 1 en juego, 0 pelota perdida, 0FFh cuadro limpio
+L 0xB74F ha_tocado_algo
+C 0xB74F ¿la pared?
+C 0xB753 hacia donde va la pelota
+C 0xB756 cambia de lado
+L 0xB758 rebota
+C 0xB758 hacia donde va la pelota
+C 0xB75B y prueba otra vez desde donde estaba
+L 0xB75E mira_techo
+C 0xB75E ¿el techo?
+C 0xB762 desde ahi va al doble de deprisa que al sacar
+C 0xB764 vueltas entre paso y paso de la pelota
+C 0xB768 y ya puede romper otro ladrillo
+L 0xB76B rebota_en_vertical
+C 0xB76B hacia donde va la pelota
+C 0xB76E arriba por abajo
+L 0xB772 mira_raqueta
+C 0xB772 ¿la raqueta?
+C 0xB776 hacia donde va la pelota
+C 0xB779 yendo hacia arriba
+C 0xB77B no cuenta
+C 0xB77D la pelota ya esta mas abajo que la raqueta
+C 0xB780 no llega
+C 0xB783 y ya puede romper otro ladrillo
+C 0xB786 el pitido
+C 0xB789 una tirada
+C 0xB78D cada cuanto se tuerce un rebote
+C 0xB790 segun la velocidad elegida: cuanto mas rapido, mas rebotes torcidos
+C 0xB791 rebote normal
+L 0xB793 rebote_torcido Da igual en que parte de la raqueta: la direccion la pone el azar
+C 0xB793 otra tirada
+C 0xB796 siempre hacia arriba; el lado y la inclinacion, al azar
+C 0xB799 las dos inclinaciones a la vez
+C 0xB79D no vale: otra tirada
+L 0xB7A2 mira_ladrillo
+C 0xB7A3 si la pelota ya ha roto uno: no rompe otro hasta tocar la raqueta o el techo
+C 0xB7A6 ¿ya ha roto uno?
+C 0xB7A7 pasa por encima de los demas sin tocarlos
+B 0xB7AC ===== ROMPER UN LADRILLO =====
+L 0xB7AC rompe_ladrillo
+C 0xB7AC empieza el pitido
+C 0xB7AF ¿que mitad ha tocado?
+C 0xB7B4 un hueco
+C 0xB7B5 borra esa mitad
+C 0xB7BA la izquierda: salta a B7BE, que visto desde ahi es INC H, a por la de la derecha
+C 0xB7BC la derecha: la otra esta una casilla antes
+C 0xB7BD 24h: visto desde B7BE es INC H
+C 0xB7BF no rompe otro hasta tocar la raqueta o el techo
+C 0xB7C1 si la pelota ya ha roto uno: no rompe otro hasta tocar la raqueta o el techo
+C 0xB7C6 borra la otra mitad
+C 0xB7CA la fila, del 1 al 13
+C 0xB7CC los puntos de cada fila
+C 0xB7D4 ¿la de arriba del todo?
+C 0xB7D8 la raqueta se queda en una casilla
+C 0xB7DA la raqueta: cuantas casillas mide
+C 0xB7DD la dibuja
+L 0xB7E2 mira_segunda_fila
+C 0xB7E2 ¿las dos siguientes?
+C 0xB7E6 la raqueta: cuantas casillas mide
+C 0xB7E9 si ya es de una, se queda
+C 0xB7ED la raqueta, a dos casillas
+C 0xB7EF la raqueta: cuantas casillas mide
+C 0xB7F2 la dibuja
+L 0xB7F5 suma_puntos
+C 0xB7F6 los puntos
+C 0xB7F9 los suma
+C 0xB7FA los puntos
+C 0xB7FD acaba el pitido y pone los puntos
+C 0xB800 ladrillos que quedan
+C 0xB803 un ladrillo menos
+C 0xB804 ladrillos que quedan
+C 0xB809 ninguno: cuadro limpio
+C 0xB80B como va: 1 en juego, 0 pelota perdida, 0FFh cuadro limpio
+L 0xB80F quedan_ladrillos
+C 0xB80F ¿menos de veinte?
+C 0xB814 vueltas entre paso y paso de la pelota
+C 0xB817 si ya va deprisa, se queda
+C 0xB81C un poco mas deprisa
+C 0xB81E vueltas entre paso y paso de la pelota
+L 0xB834 raqueta_con_palanca Teclado o joystick
+C 0xB837 a la derecha
+C 0xB83B a la izquierda
+C 0xB83D ni una cosa ni la otra
+C 0xB83E la raqueta: columna
+C 0xB841 la pared de la izquierda
+C 0xB844 una casilla
+C 0xB845 la raqueta: columna
+L 0xB84A raqueta_a_la_derecha
+C 0xB84A la raqueta: columna
+C 0xB84E la raqueta: cuantas casillas mide
+C 0xB852 la pared de la derecha
+C 0xB855 una casilla
+C 0xB857 la raqueta: columna
+L 0xB85A pon_raqueta USR8
+C 0xB85A columna 3, fila 23
+C 0xB85D borra las catorce casillas del campo
+C 0xB862 la raqueta: columna
+C 0xB86B la raqueta: cuantas casillas mide
+L 0xB86F pon_un_trozo_de_raqueta
+C 0xB86F el caracter de la raqueta
+C 0xB875 tantos como mida
+L 0xB878 borra_casillas USR3: lo que diga el BASIC
+C 0xB878 fila que pide el BASIC, y encima la columna
+C 0xB87B que dibujo, o cuantas casillas, pide el BASIC
+L 0xB87F borra_b_casillas
+L 0xB884 borra_una
+C 0xB884 un hueco
+C 0xB889 las que sean
+B 0xB88C ===== LA PARTIDA =====
+L 0xB88C partida USR2: juega hasta que se pierde la pelota o se limpia el cuadro
+C 0xB88C vueltas que faltan para el siguiente paso de la pelota
+C 0xB88F ¿toca mover la pelota?
+C 0xB892 un paso
+C 0xB895 como va: 1 en juego, 0 pelota perdida, 0FFh cuadro limpio
+C 0xB899 pelota perdida
+C 0xB89B cuadro limpio
+C 0xB89C cuanto falta para el siguiente
+L 0xB89F la_raqueta
+C 0xB89F vueltas que faltan para el siguiente paso de la pelota
+C 0xB8A2 vueltas que faltan para mirar la raqueta
+C 0xB8A5 ¿toca mover la raqueta?
+C 0xB8A8 la mueve
+C 0xB8AB cuarenta vueltas hasta la proxima
+L 0xB8AD espera
+C 0xB8AD vueltas que faltan para mirar la raqueta
+C 0xB8B0 la espera de cada vuelta: la velocidad elegida
+L 0xB8B3 espera_2
+C 0xB8B6 hasta cero
+C 0xB8B8 y otra vuelta
+L 0xB8BA azar A, un numero al azar
+C 0xB8BC el azar
+C 0xB8C1 por tres
+C 0xB8C4 mezcla los dos bytes
+C 0xB8C6 mas 129
+C 0xB8CA el azar
+L 0xB8D1 que_hay HL, un punto de la pantalla: que caracter cae ahi
+C 0xB8D2 de puntos a casillas
+C 0xB8DE la casilla que ha tocado la pelota
+C 0xB8E5 cero: nada
